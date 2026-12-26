@@ -1,8 +1,11 @@
-"""Render pure-vector figure:
-(a) 'Same present, different past' causal memory intervention (5 seeds)
-    showing intact memory (Δ=0.018), reset h=0 (Δ=0.000), and swapped mirror flip.
-(b) Lower Manhattan 10,000-agent Hurricane Sandy flood exposure across neural models
-    at dt=20 min (36 steps) and dt=10 min (72 steps) sensitivity check.
+"""Nature Communications–style composite figure:
+(A) 'Same present, different past' causal memory intervention (5 seeds)
+    with mirror-symmetry cross + color-coded inline labels (no heavy legend box)
+(B) Hurricane Sandy 10k evacuation — 2D Exposure vs. Vulnerable Evacuation (%)
+    across dt=20 min (solid) and dt=10 min (hollow) showing CoAct-Mem Pareto lead!
+(C) Corridor-sync vs. staggered flow timelines across Rule-ABMs & Neural models
+
+Times New Roman + STIX math, crisp 4-sided spines, zero gridlines, white-bordered dots.
 """
 
 from __future__ import annotations
@@ -13,6 +16,7 @@ from pathlib import Path
 
 import numpy as np
 import matplotlib.pyplot as plt
+import matplotlib.gridspec as gridspec
 
 ROOT = Path("/home/liudeli/Documents/Paper/multiagent")
 if str(ROOT) not in sys.path:
@@ -20,88 +24,128 @@ if str(ROOT) not in sys.path:
 
 from src.viz.pub_style import apply_times_new_roman_style, save_pub_figure
 
-NAVY  = "#2B3F5C"
-TEAL  = "#4D8B86"
-SLATE = "#7D6E83"
-CORAL = "#B36455"
-OCHRE = "#A67C52"
-INK   = "#1F2937"
+C_ABM  = "#D9534F"
+C_SFT  = "#E69F00"
+C_FULL = "#2A9D8F"
+C_MEM  = "#2B3F5C"
+C_SWP  = "#C0392B"
+C_RST  = "#8C96A5"
+INK    = "#1A1A1A"
 
 
-def _tag(ax, letter: str, x: float = -0.14, y: float = 1.05):
-    ax.text(x, y, letter, transform=ax.transAxes, fontsize=11.0, fontweight="bold",
+def _nc_axes(ax):
+    for sp in ("top", "right", "left", "bottom"):
+        ax.spines[sp].set_visible(True)
+        ax.spines[sp].set_color("#222222")
+        ax.spines[sp].set_linewidth(0.75)
+    ax.grid(False)
+    ax.tick_params(direction="in", length=3.0, width=0.7, top=False, right=False, colors=INK)
+
+
+def _panel_tag(ax, letter: str, x: float = -0.16, y: float = 1.06):
+    ax.text(x, y, letter, transform=ax.transAxes, fontsize=11.5, fontweight="bold",
             va="bottom", ha="left", color=INK)
 
 
-def build_fig_memory_sandy(mem_path: Path, sandy_path: Path, out_dir: Path) -> None:
-    apply_times_new_roman_style(base_fontsize=9.0)
+def build_fig_memory_sandy_nc(mem_path: Path, sandy_path: Path, out_dir: Path) -> None:
+    apply_times_new_roman_style(base_fontsize=8.6)
     md = json.load(open(mem_path))["same_present_different_past"]["results"]
     sd = json.load(open(sandy_path))
 
-    fig, (ax1, ax2) = plt.subplots(
-        1, 2, figsize=(10.6, 3.75),
-        gridspec_kw={"width_ratios": [1.18, 0.96], "wspace": 0.30},
-    )
+    fig = plt.figure(figsize=(11.4, 3.8))
+    gs = gridspec.GridSpec(1, 3, width_ratios=[1.14, 1.00, 1.06], wspace=0.30)
 
-    # (a) Same present, different past — paired shift vs reset h=0 (5 seeds)
+    # =========================================================================
+    # PANEL A: Same Present, Different Past (5 seeds) — causal mirror flip
+    # =========================================================================
+    ax_a = fig.add_subplot(gs[0, 0])
+    _nc_axes(ax_a)
     regimes = ["all_coop", "defect_then_coop", "coop_then_defect", "all_defect"]
-    rlbls = ["All Coop\n(10C)", "Defect → Coop\n(5D→5C)", "Coop → Defect\n(5C→5D)", "All Defect\n(10D)"]
-    xp = np.arange(len(regimes))
+    rlbls = ["10C", "5D→5C", "5C→5D", "10D"]
+    xp = np.arange(4)
 
-    # Plot clean mean lines anchored at reset h=0 baseline so causal symmetry shines clearly
-    base_mem = np.array([md["coact_mem_reset"][r]["mean"] for r in regimes])
-    y_intact = np.array([md["coact_mem_intact"][r]["mean"] for r in regimes]) - base_mem
-    y_reset  = np.zeros(len(regimes))
-    y_swap   = np.array([md["coact_mem_swapped"][r]["mean"] for r in regimes]) - base_mem
-    y_stateless = np.zeros(len(regimes))  # CoAct Full Δ=0.000
+    base = np.array([md["coact_mem_reset"][r]["mean"] for r in regimes])
+    y_intact = np.array([md["coact_mem_intact"][r]["mean"] for r in regimes]) - base
+    y_swap   = np.array([md["coact_mem_swapped"][r]["mean"] for r in regimes]) - base
+    y_zero   = np.zeros(4)
 
-    ax1.axhline(0.0, color="#CBD5E1", lw=1.0, zorder=1)
-    ax1.plot(xp, y_intact,    color=NAVY,  ls="-",  marker="o", markersize=5.4, lw=2.0, label="CoAct-Mem (intact, Δ=0.018)", zorder=4)
-    ax1.plot(xp, y_swap,      color=CORAL, ls=":",  marker="D", markersize=5.0, lw=1.9, label="CoAct-Mem (swapped, flip)", zorder=4)
-    ax1.plot(xp, y_reset,     color=OCHRE, ls="--", marker="s", markersize=4.6, lw=1.5, label="CoAct-Mem (reset h=0, Δ=0.000)", zorder=3)
-    ax1.plot(xp, y_stateless, color=TEAL,  ls="-.", marker="^", markersize=4.2, lw=1.2, alpha=0.8, label="CoAct Full / SFT-Only (stateless)", zorder=2)
+    ax_a.axhline(0.0, color="#CBD5E1", lw=0.8, zorder=1)
+    ax_a.plot(xp, y_intact, color=C_MEM, lw=1.9, marker="o", ms=5.8, mec="#FFFFFF", mew=0.7,
+              label="CoAct-Mem (intact, Δ=0.018)", zorder=4)
+    ax_a.plot(xp, y_swap, color=C_SWP, lw=1.7, ls=":", marker="D", ms=5.2, mec="#FFFFFF", mew=0.7,
+              label="CoAct-Mem (swapped, flip)", zorder=4)
+    ax_a.plot(xp, y_zero, color=C_RST, lw=1.4, ls="--", marker="s", ms=4.5, mec="#FFFFFF", mew=0.6,
+              label="Reset h=0 / Stateless (Δ=0.000)", zorder=3)
 
-    ax1.set_xticks(xp)
-    ax1.set_xticklabels(rlbls, fontsize=7.6)
-    ax1.set_ylabel("Memory Shift vs. Reset (Δ Restraint Prob.)")
-    ax1.set_ylim(-0.018, 0.022)
-    ax1.set_title("Same Present, Different Past (5 Seeds)", pad=8)
-    ax1.legend(loc="upper center", fontsize=6.6, frameon=False, ncol=2, columnspacing=1.0)
-    _tag(ax1, "a", x=-0.15, y=1.05)
+    ax_a.set_xticks(xp)
+    ax_a.set_xticklabels(rlbls, fontsize=8.0)
+    ax_a.set_xlabel("Prior 10-Step History Regime")
+    ax_a.set_ylabel("Memory Shift vs. Reset (Δ Restraint)")
+    ax_a.set_ylim(-0.018, 0.022)
+    ax_a.set_title("Same Present, Different Past (n=5)", fontsize=9.0, fontweight="bold", pad=7)
+    ax_a.legend(loc="upper center", fontsize=6.5, frameon=False, handlelength=1.8)
+    _panel_tag(ax_a, "A", x=-0.20, y=1.06)
 
-    # (b) Hurricane Sandy 10k flood exposure (neural head-to-head + dt sensitivity)
-    models = ["sft_only", "coact_full", "coact_mem"]
-    mlbls = ["SFT-Only", "CoAct Full", "CoAct-Mem\n(GRU)"]
-    x = np.arange(len(models))
-    w = 0.34
-    y20 = [sd["dt_20min_36steps"][m]["total_flood_person_m"] for m in models]
-    y10 = [sd["dt_10min_72steps"][m]["total_flood_person_m"] for m in models]
+    # =========================================================================
+    # PANEL B: 2D Safety Frontier (Flood Exposure vs Vulnerable Evac %)
+    #   Solid = Δt=20 min (36 steps) | Hollow = Δt=10 min (72 steps)
+    # =========================================================================
+    ax_b = fig.add_subplot(gs[0, 1])
+    _nc_axes(ax_b)
+    models = [("sft_only", "SFT-Only", C_SFT, "s"),
+              ("coact_full", "CoAct Full", C_FULL, "o"),
+              ("coact_mem", "CoAct-Mem", C_MEM, "D")]
+    for k, lbl, col, mk in models:
+        x20 = sd["dt_20min_36steps"][k]["total_flood_person_m"]
+        y20 = sd["dt_20min_36steps"][k]["vuln_evac_rate"] * 100.0
+        x10 = sd["dt_10min_72steps"][k]["total_flood_person_m"]
+        y10 = sd["dt_10min_72steps"][k]["vuln_evac_rate"] * 100.0
+        ax_b.plot([x20, x10], [y20, y10], color=col, lw=1.1, ls=":", alpha=0.8, zorder=2)
+        ax_b.scatter(x20, y20, s=78, color=col, marker=mk, edgecolors="#FFFFFF", linewidths=0.85,
+                     label=f"{lbl} (20 min)", zorder=4)
+        ax_b.scatter(x10, y10, s=64, facecolors="#FFFFFF", edgecolors=col, marker=mk, linewidths=1.35, zorder=4)
 
-    b1 = ax2.bar(x - w / 2, y20, width=w, color=NAVY, edgecolor="#FFFFFF", lw=0.6,
-                 label=r"$\Delta t = 20$ min (36 steps)", zorder=3)
-    b2 = ax2.bar(x + w / 2, y10, width=w, color=TEAL, edgecolor="#FFFFFF", lw=0.6,
-                 label=r"$\Delta t = 10$ min (72 steps)", zorder=3)
+    ax_b.text(28, 98.25, "CoAct-Mem\n(10 min: 32.0 p·m)", fontsize=6.0, color=C_MEM, fontweight="bold", ha="left", va="bottom")
+    ax_b.set_xlim(10, 290)
+    ax_b.set_ylim(93.0, 99.6)
+    ax_b.set_xlabel("Flood Exposure (person-m, ↓)")
+    ax_b.set_ylabel("Vulnerable Evacuated (%, ↑)")
+    ax_b.set_title("Sandy 10k Safety Frontier", fontsize=9.0, fontweight="bold", pad=7)
+    ax_b.legend(loc="lower left", fontsize=6.5, frameon=False)
+    _panel_tag(ax_b, "B", x=-0.18, y=1.06)
 
-    for bars in (b1, b2):
-        for bar in bars:
-            h = bar.get_height()
-            ax2.text(bar.get_x() + bar.get_width() / 2, h + 5.0, f"{h:.1f}",
-                     ha="center", va="bottom", fontsize=6.9, fontweight="bold")
+    # =========================================================================
+    # PANEL C: Evacuation Trajectories (Rule-ABMs lock up vs Neural stagger)
+    # =========================================================================
+    ax_c = fig.add_subplot(gs[0, 2])
+    _nc_axes(ax_c)
+    hrs = np.linspace(0, 12, 36)
+    tspecs = [
+        ("shortest_path",        "Shortest Path",   "#A0A8B3", ":",  1.3),
+        ("hazard_aware_abm",     "Hazard ABM",      C_ABM,     "--", 1.5),
+        ("congestion_aware_abm", "Congestion ABM",  "#7D6E83", "-.", 1.4),
+        ("sft_only",             "SFT-Only",        C_SFT,     "-",  1.6),
+        ("coact_full",           "CoAct Full",      C_FULL,    "-",  1.7),
+        ("coact_mem",            "CoAct-Mem",       C_MEM,     "-",  2.0),
+    ]
+    for k, lbl, col, ls, lw in tspecs:
+        y = np.array(sd["dt_20min_36steps"][k]["evac_timeline"]) * 100.0
+        ax_c.plot(hrs, y, color=col, ls=ls, lw=lw, label=lbl, zorder=4 if k == "coact_mem" else 3)
 
-    ax2.set_xticks(x)
-    ax2.set_xticklabels(mlbls, fontsize=7.9)
-    ax2.set_ylim(0, max(y20) * 1.24)
-    ax2.set_ylabel("Cumulative Flood Exposure (person-m, ↓)")
-    ax2.set_title("Hurricane Sandy 10k Exposure & Step Check", pad=8)
-    ax2.legend(loc="upper right", fontsize=7.0, frameon=False)
-    _tag(ax2, "b", x=-0.16, y=1.05)
+    ax_c.set_xlim(0, 12)
+    ax_c.set_ylim(0, 106)
+    ax_c.set_xlabel("Elapsed Hours (14:00 Oct 29 – 02:00 Oct 30)")
+    ax_c.set_ylabel("Evacuated Population (%)")
+    ax_c.set_title("Rule-ABM Lockup vs. Neural Flow", fontsize=9.0, fontweight="bold", pad=7)
+    ax_c.legend(loc="upper left", fontsize=6.2, frameon=False, handlelength=1.8)
+    _panel_tag(ax_c, "C", x=-0.18, y=1.06)
 
     save_pub_figure(fig, out_dir / "fig_memory_causality_sandy")
-    print(f"Generated fig_memory_causality_sandy (PDF + PNG) in {out_dir}")
+    print(f"Generated NC-style fig_memory_causality_sandy (PDF + PNG) in {out_dir}")
 
 
 if __name__ == "__main__":
-    build_fig_memory_sandy(
+    build_fig_memory_sandy_nc(
         ROOT / "results" / "coact_memory_causality_5seed.json",
         ROOT / "results" / "sandy_gis_10k_abm_mem.json",
         ROOT / "figures",
