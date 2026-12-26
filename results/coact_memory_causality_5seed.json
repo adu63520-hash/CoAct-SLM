@@ -1,0 +1,109 @@
+{
+  "seeds": [
+    11,
+    22,
+    33,
+    44,
+    55
+  ],
+  "same_present_different_past": {
+    "regimes": [
+      "all_coop",
+      "all_defect",
+      "coop_then_defect",
+      "defect_then_coop"
+    ],
+    "results": {
+      "sft_only": {
+        "all_coop": {
+          "mean": 0.47273513674736023,
+          "sd": 0.0
+        },
+        "all_defect": {
+          "mean": 0.47273513674736023,
+          "sd": 0.0
+        },
+        "coop_then_defect": {
+          "mean": 0.47273513674736023,
+          "sd": 0.0
+        },
+        "defect_then_coop": {
+          "mean": 0.47273513674736023,
+          "sd": 0.0
+        }
+      },
+      "coact_full": {
+        "all_coop": {
+          "mean": 0.6156380772590637,
+          "sd": 0.0
+        },
+        "all_defect": {
+          "mean": 0.6156380772590637,
+          "sd": 0.0
+        },
+        "coop_then_defect": {
+          "mean": 0.6156380772590637,
+          "sd": 0.0
+        },
+        "defect_then_coop": {
+          "mean": 0.6156380772590637,
+          "sd": 0.0
+        }
+      },
+      "coact_mem_intact": {
+        "all_coop": {
+          "mean": 0.639484977722168,
+          "sd": 0.012880502579719044
+        },
+        "all_defect": {
+          "mean": 0.6215007305145264,
+          "sd": 0.016787579523261306
+        },
+        "coop_then_defect": {
+          "mean": 0.6207123875617981,
+          "sd": 0.015630971215529477
+        },
+        "defect_then_coop": {
+          "mean": 0.6379135370254516,
+          "sd": 0.012668731510108892
+        }
+      },
+      "coact_mem_reset": {
+        "all_coop": {
+          "mean": 0.6326904773712159,
+          "sd": 0.022068929428764688
+        },
+        "all_defect": {
+          "mean": 0.6326904773712159,
+          "sd": 0.022068929428764688
+        },
+        "coop_then_defect": {
+          "mean": 0.6326904773712159,
+          "sd": 0.022068929428764688
+        },
+        "defect_then_coop": {
+          "mean": 0.6326904773712159,
+          "sd": 0.022068929428764688
+        }
+      },
+      "coact_mem_swapped": {
+        "all_coop": {
+          "mean": 0.6215007305145264,
+          "sd": 0.016787579523261306
+        },
+        "all_defect": {
+          "mean": 0.639484977722168,
+          "sd": 0.012880502579719044
+        },
+        "coop_then_defect": {
+          "mean": 0.6379135370254516,
+          "sd": 0.012668731510108892
+        },
+        "defect_then_coop": {
+          "mean": 0.6207123875617981,
+          "sd": 0.015630971215529477
+        }
+      }
+    }
+  }
+}
