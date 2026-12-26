@@ -1,0 +1,106 @@
+# Unified 4-Segment Grammar for Context-Reactive & Cooperative Multi-Agent SLM (CoAct-SLM)
+# Completely independent project targeting Patterns / Nature Communications.
+
+project:
+  name: CoAct-SLM
+  target_venues:
+    - Patterns (Cell Press)
+    - Nature Communications
+  llm_teacher_family: google_gemma3
+  llm_models:
+    fast_teacher: gemma3:4b
+    strong_teacher: gemma3:12b
+
+# 4-segment per-step token grammar: [CTX | SELF | PEER | TEAM]
+grammar:
+  segments:
+    - CTX   # global/local context: domain, risk/urgency, scarcity/load, exogenous shock
+    - SELF  # agent persona: capability, vulnerability, cooperativeness, own state/history
+    - PEER  # neighbor summary + top-K relational cues + discrete intent messages
+    - TEAM  # shared goal slot, remaining capacity, coordination phase
+
+  vocab_bins:
+    urgency_levels: 5        # very_low .. critical
+    resource_or_cap_bins: 5  # depleted .. abundant
+    density_bins: 5          # sparse .. jammed
+    role_traits: 4           # vulnerable, balanced, agile, coordinator
+    coop_dispositions: 3     # prosocial, conditional, self_interested
+    intent_protocol_size: 8  # compact discrete cooperative message tokens
+    action_space_size: 6     # unified semantic action slots mapped per domain
+
+  continuous_features_dim: 8 # differentiable physics/economic scalars
+
+# Three orthogonal representative scenarios
+domains:
+  EvacCoop:
+    id: 0
+    dimension: "Spatial-Dynamic Reaction + Altruistic Division of Labor"
+    horizon: 48
+    n_agents_default: 32
+    action_labels:
+      - move_exit_A
+      - move_exit_B
+      - move_safe_shelter
+      - yield_to_vulnerable
+      - assist_peer
+      - warn_and_reroute
+    key_context_vars:
+      - hazard_exit_A
+      - hazard_exit_B
+      - bottleneck_density
+      - alarm_urgency
+
+  CommonsShare:
+    id: 1
+    dimension: "Economic/Social Dilemma + Reciprocity & Free-Rider Resilience"
+    horizon: 32
+    n_agents_default: 16
+    action_labels:
+      - conserve_zero
+      - withdraw_low
+      - withdraw_fair
+      - withdraw_high
+      - contribute_pool
+      - signal_norm_warn
+    key_context_vars:
+      - pool_stock_ratio
+      - regen_rate
+      - observed_coop_rate
+      - scarcity_shock
+
+  GridCoord:
+    id: 2
+    dimension: "Temporal Load Balancing + Staggered Complementarity"
+    horizon: 48
+    n_agents_default: 24
+    action_labels:
+      - run_now
+      - defer_short
+      - defer_long
+      - discharge_share
+      - shed_nonessential
+      - charge_surplus
+    key_context_vars:
+      - grid_load_ratio
+      - price_signal
+      - solar_surplus
+      - outage_warning
+
+training:
+  seed_list: [101, 202, 303, 404, 505]
+  stages:
+    stage1_reaction:
+      objectives:
+        - action_cross_entropy
+        - gemma_soft_kl_distillation
+        - counterfactual_reaction_loss
+    stage2_cooperation:
+      objectives:
+        - masked_agent_prediction
+        - teammate_tom_belief_loss
+        - anti_herding_complementarity_loss
+        - advantage_weighted_regression
+    stage3_adhoc_align:
+      objectives:
+        - mixed_partner_self_play
+        - counterfactual_advantage_policy_update

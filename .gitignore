@@ -1,0 +1,17 @@
+# Exclude manuscript drafts, template zips, LaTeX build files, caches, and large binary weights
+paper/
+*.zip
+*.aux
+*.bbl
+*.blg
+*.log
+*.out
+*.toc
+*.synctex.gz
+checkpoints/
+__pycache__/
+*.py[cod]
+.venv/
+.pytest_cache/
+.DS_Store
+data/processed/*.npz
