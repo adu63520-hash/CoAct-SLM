@@ -77,7 +77,7 @@ def build_sandy_gis_fig(res_path: Path, out_dir: Path) -> None:
     # --- Panel a: Real Lower Manhattan GIS + Flood Zone + Shelters + NOAA inset ---
     _base_map(ax_a, lc_col="#C6CFD8", lw=0.45)
     sc_z = ax_a.scatter(lons, lats, c=elev, cmap=cmap_elev, vmin=1.8, vmax=5.6, s=2.2, alpha=0.85, zorder=2)
-    ax_a.scatter(slons, slats, marker="^", s=72, color=TEAL, edgecolor="#FFFFFF", linewidth=0.9, zorder=5, label="Real OSM Inland Shelters")
+    ax_a.scatter(slons, slats, marker="^", s=72, color=TEAL, edgecolor="#FFFFFF", linewidth=0.9, zorder=5, label="OSM Simulation Destinations")
     ax_a.text(lon_min + 0.002, lat_min + 0.0018, "Battery Park\n(NOAA 8518750)", fontsize=6.6, color=NAVY, fontweight="bold",
               bbox=dict(boxstyle="round,pad=0.18", facecolor="#FFFFFF", edgecolor="#CBD5E1", alpha=0.9, lw=0.5))
     ax_a.set_title("Lower Manhattan GIS & Sandy Surge Zone (29 Oct 2012)", pad=6)

@@ -192,7 +192,7 @@ def build_combined_fig1(out_dir: Path) -> None:
     # =========================================================================
     # BOTTOM BAND: d  TECHNICAL ARCHITECTURE & PRETRAINING FRAMEWORK
     # =========================================================================
-    ax.text(0.30, 3.63, "d   CoAct-SLM Architecture & Two-Stage Pretraining Framework", ha="left", va="bottom",
+    ax.text(0.30, 3.63, "d   CoAct Architecture & Two-Stage Pretraining Framework", ha="left", va="bottom",
             fontsize=9.8, fontweight="bold", color=INK)
     ax.plot([0.30, 11.28], [3.50, 3.50], color=INK, lw=0.85)
 
@@ -273,7 +273,7 @@ def build_combined_fig1(out_dir: Path) -> None:
     heads = [
         ("Action Head (6)",     "domain action probs", NAVY,   2.42),
         ("Intent Head (8)",     "discrete peer msg.",  TEAL_D, 1.70),
-        ("ToM Belief Head (6)", "next peer action",    PLUM,   0.98),
+        ("PAP Head (6)", "next peer action",    PLUM,   0.98),
     ]
     for hl, hd, hc, hy in heads:
         ymid = hy + 0.24
@@ -295,10 +295,10 @@ def build_combined_fig1(out_dir: Path) -> None:
         ax.text(9.42, y, desc, ha="left", va="center", fontsize=6.2, color=MUT)
 
     ax.plot([8.70, 8.70], [0.74, 1.84], color=NAVY, lw=2.2)
-    ax.text(8.86, 1.74, "Stage 2 · Cooperation & ToM", ha="left", va="center", fontsize=7.1, fontweight="bold", color=NAVY)
+    ax.text(8.86, 1.74, "Stage 2 · Cooperation & PAP", ha="left", va="center", fontsize=7.1, fontweight="bold", color=NAVY)
     for sym, desc, y in [
         (r"$\mathcal{L}_{\mathrm{MAP}}$", "masked agent completion", 1.48),
-        (r"$\mathcal{L}_{\mathrm{ToM}}$", "peer next-action belief", 1.24),
+        (r"$\mathcal{L}_{\mathrm{PAP}}$", "peer next-action belief", 1.24),
         (r"$\mathrm{AWR}$", "advantage-weighted clone", 1.00),
         (r"$\mathcal{L}_{\mathrm{div}}$", "anti-herding entropy reg.", 0.76),
     ]:
@@ -309,7 +309,7 @@ def build_combined_fig1(out_dir: Path) -> None:
     ax.plot([0.30, 11.28], [0.46, 0.46], color=LINE, lw=0.75)
     ax.text(
         5.80, 0.24,
-        "CoAct-SLM:  2.08M parameters (4 layers, $d=192$, 4 heads, top-$K=4$)   ·   2.75 ms per 8-agent step on AMD Radeon 8060S   ·   BDG2 & Gemma 3 (4B/12B) evaluated",
+        "CoAct:  2.08M parameters (4 layers, $d=192$, 4 heads, top-$K=4$; +0.10M for CoAct-Mem GRU)   ·   2.75 ms / 8-agent step on AMD Radeon 8060S   ·   BDG2 & Sandy GIS evaluated",
         ha="center", va="center", fontsize=6.7, color=MUT,
     )
 
